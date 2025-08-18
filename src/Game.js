@@ -1,20 +1,20 @@
 export default class Game {
   constructor({
-    boardSelector = '#board',
-    cellSelector = '.cell',
+    rows = 4,
+    cols = 4,
     imgSrc,
     interval = 1000,
     rng = Math.random, 
-    mount = document,  // корень для querySelector
+    mount = document.body,  // куда мониторовать поле
   } = {}) 
   
   {
-    this.boardSelector = boardSelector;
-    this.cellSelector = cellSelector;
+    this.rows = rows;
+    this.cols = cols;
     this.imgSrc = imgSrc;
     this.intervalMs = interval;
     this.rng = rng;
-    this.mount = mount;     //DOM-элемент, в котором искать доску boardSelector
+    this.mount = mount      //DOM-элемент, в котором искать доску boardSelector
 
     this.boardEl = null;    //ссылка на найденный элемент доски в DOM
     this.cells = [];        //на ячейку
@@ -24,15 +24,20 @@ export default class Game {
   }
 
   //создание доски
-  init() {
-    const board = this.mount.querySelector(this.boardSelector);    // поиск полей из HTML
-    if (!board) {
-      throw new Error(`Board not found by selector: ${this.boardSelector}`);
-    }
-    const cells = Array.from(board.querySelectorAll(this.cellSelector));
-
+   init() {
+    const board = document.createElement('div'); // контейнер для поля
+    board.className = 'board';
+    this.mount.appendChild(board);
     this.boardEl = board;
-    this.cells = cells;
+
+    const frag = document.createDocumentFragment(); // создание ячеек через DocumentFragment (без перерисовок DOM)
+    for (let i = 0; i < this.rows * this.cols; i += 1) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      frag.appendChild(c);
+      this.cells.push(c);
+    }
+    board.appendChild(frag);
 
     // создание гоблина
     const img = document.createElement('img');

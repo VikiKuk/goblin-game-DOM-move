@@ -3,40 +3,51 @@
  */
 import Game from '../src/Game.js';
 
-function mountBoard(cells = 16) {
-  document.body.innerHTML = `
-    <div id="board" class="board">
-      ${'<div class="cell"></div>'.repeat(cells)}
-    </div>
-  `;
-}
-
-function makeGame(opts = {}) {
-  return new Game({
-    boardSelector: '#board',
-    imgSrc: 'goblin.png',
-    interval: 500,
-    ...opts,
+describe('Game init (динамическая доска)', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
   });
-}
 
-describe('Game init', () => {
-  beforeEach(() => { document.body.innerHTML = ''; });
+  test('init создаёт .board с 16 .cell и ОДИН <img.goblin>, вставленный в ячейку', () => {
+    // отдельный mount, чтобы не мешать другим тестам
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
 
-  test('создаёт один <img.goblin> и вставляет в одну из ячеек', () => {
-    mountBoard();
-    const game = makeGame({ rng: () => 0.25 }); // 0.25*16 = 4
+    // фиксируем RNG, чтобы первый индекс был предсказуемым
+    const game = new Game({
+      mount,
+      imgSrc: 'goblin.png',
+      rows: 4,
+      cols: 4,
+      rng: () => 0.2, // 0.2 * 16 => индекс 3 (для первого появления)
+    });
+
     game.init();
 
-    const imgs = document.querySelectorAll('img.goblin');
-    expect(imgs).toHaveLength(1);
+    // доска создана в mount
+    const board = mount.querySelector('.board');
+    expect(board).not.toBeNull();
 
-    const cells = document.querySelectorAll('.cell');
-    expect(imgs[0].parentElement).toBe(cells[4]);
+    // 16 ячеек
+    const cells = board.querySelectorAll('.cell');
+    expect(cells.length).toBe(16);
+
+    // ровно один гоблин
+    const imgs = board.querySelectorAll('img.goblin');
+    expect(imgs.length).toBe(1);
+
+    // гоблин реально находится в одной из ячеек
+    const img = imgs[0];
+    expect(Array.from(cells)).toContain(img.parentElement);
   });
 
-  test('кидает ошибку, если board не найден', () => {
-    const game = makeGame();
-    expect(() => game.init()).toThrow(/Board not found/i);
+  test('init НЕ кидает ошибку, даже если доски нет — он сам её создаёт', () => {
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
+
+    const game = new Game({ mount, imgSrc: 'goblin.png' });
+    expect(() => game.init()).not.toThrow();
+
+    expect(mount.querySelector('.board')).not.toBeNull();
   });
 });

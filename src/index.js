@@ -1,12 +1,7 @@
 import './style.css';
-import goblinImg from './goblin.png';
 import Game from './Game.js';
+import goblinImg from './goblin.png';
 
-const game = new Game({
-  imgSrc: goblinImg,
-  interval: 1000,
-  boardSelector: '#board',
-});
+const root = document.querySelector('#game-root') || document.body;
+const game = new Game({ mount: root, rows: 4, cols: 4, imgSrc: goblinImg });
 game.start();
-
-export default game;
